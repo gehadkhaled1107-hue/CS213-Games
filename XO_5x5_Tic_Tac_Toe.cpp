@@ -28,19 +28,19 @@ std::pair<int, int> XO_5x5_board::counter(char s) const {
 	int count_player = 0, count_other_player = 0;
 	for (int i = 0; i < 5; ++i) {
 		for (int j = 0; j < 5; ++j) {
-			if (board[i][j]!=BLANK && i < 3 && board[i][j] == board[i + 1][j] && board[i][j] == board[i + 2][j]) {
+			if (i < 3 && board[i][j] == board[i + 1][j] && board[i][j] == board[i + 2][j]) {
 				if (board[i][j] == s) { ++count_player; }
 				else { ++count_other_player; }
 			}
-			if (board[i][j] != BLANK && j < 3 && board[i][j] == board[i][j + 1] && board[i][j] == board[i][j + 2]) {
+			if (j < 3 && board[i][j] == board[i][j + 1] && board[i][j] == board[i][j + 2]) {
 				if (board[i][j] == s) { ++count_player; }
 				else { ++count_other_player; }
 			}
-			if (board[i][j] != BLANK && i < 3 && j < 3 && board[i][j] == board[i + 1][j + 1] && board[i][j] == board[i + 2][j + 2]) {
+			if (i < 3 && j < 3 && board[i][j] == board[i + 1][j + 1] && board[i][j] == board[i + 2][j + 2]) {
 				if (board[i][j] == s) { ++count_player; }
 				else { ++count_other_player; }
 			}
-			if (board[i][j] != BLANK && j > 1 && i < 3 && board[i][j] == board[i + 1][j - 1] && board[i][j] == board[i + 2][j - 2]) {
+			if (j > 1 && i < 3 && board[i][j] == board[i + 1][j - 1] && board[i][j] == board[i + 2][j - 2]) {
 				if (board[i][j] == s) { ++count_player; }
 				else { ++count_other_player; }
 			}
