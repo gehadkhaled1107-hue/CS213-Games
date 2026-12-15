@@ -1,4 +1,6 @@
 #include "Four_in_a_row.h"
+#include <cstdlib>
+#include <algorithm>
 
 //                       Board                           //
 
@@ -88,6 +90,124 @@ std::vector<bgf::Move<char>> FIARBoard::get_valid_moves(char symbol) const{
     return valid_moves;
 }
 
+//                       Smart AI                           //
+
+FIARSmartPlayer::FIARSmartPlayer(const std::string& name, char symbol)
+    : bgf::Player<char>(name, symbol, bgf::PlayerType::AI),
+      me_player(name, symbol, bgf::PlayerType::AI),
+      opp_player("opponent", (symbol == 'X') ? 'O' : 'X', bgf::PlayerType::AI) {
+}
+
+int FIARSmartPlayer::evaluate(const FIARBoard& board) const {
+    char opp = (symbol == 'X') ? 'O' : 'X';
+    int score = 0;
+
+    for (int row = 0; row < 6; row++) {
+        if (board.get_cell(row, 3) == symbol) score += 3;
+        else if (board.get_cell(row, 3) == opp) score -= 3;
+    }
+
+    int dr[4] = {0, 1, 1, 1};
+    int dc[4] = {1, 0, 1, -1};
+
+    for (int row = 0; row < 6; row++) {
+        for (int col = 0; col < 7; col++) {
+            for (int d = 0; d < 4; d++) {
+                int end_row = row + 3 * dr[d];
+                int end_col = col + 3 * dc[d];
+                if (end_row < 0 || end_row > 5 || end_col < 0 || end_col > 6) {
+                    continue;
+                }
+
+                int mine = 0, theirs = 0, empty = 0;
+                for (int k = 0; k < 4; k++) {
+                    char cell = board.get_cell(row + k * dr[d], col + k * dc[d]);
+                    if (cell == symbol) mine++;
+                    else if (cell == opp) theirs++;
+                    else empty++;
+                }
+
+                if (mine == 3 && empty == 1) score += 5;
+                else if (mine == 2 && empty == 2) score += 2;
+
+                if (theirs == 3 && empty == 1) score -= 4;
+                else if (theirs == 2 && empty == 2) score -= 1;
+            }
+        }
+    }
+    return score;
+}
+
+int FIARSmartPlayer::minimax(const FIARBoard& board, int depth, int alpha, int beta) const {
+    char turn = (board.get_n_moves() % 2 == 0) ? 'X' : 'O';
+    char last = (turn == 'X') ? 'O' : 'X';
+
+    if (board.get_n_moves() > 0) {
+        if (last == symbol && board.is_win(me_player)) return WIN_SCORE + depth;
+        if (last != symbol && board.is_win(opp_player)) return -(WIN_SCORE + depth);
+    }
+    if (board.get_n_moves() == 42) return 0;
+
+    if (depth == 0) return evaluate(board);
+
+    std::vector<bgf::Move<char>> moves = board.get_valid_moves(turn);
+    std::stable_sort(moves.begin(), moves.end(),
+        [](const bgf::Move<char>& a, const bgf::Move<char>& b) {
+            return std::abs(a.get_y() - 3) < std::abs(b.get_y() - 3);
+        });
+
+    if (turn == symbol) {
+        int best = -INF;
+        for (const auto& move : moves) {
+            FIARBoard next = board;
+            next.update_board(move);
+            best = std::max(best, minimax(next, depth - 1, alpha, beta));
+            alpha = std::max(alpha, best);
+            if (alpha >= beta) break;
+        }
+        return best;
+    } else {
+        int best = INF;
+        for (const auto& move : moves) {
+            FIARBoard next = board;
+            next.update_board(move);
+            best = std::min(best, minimax(next, depth - 1, alpha, beta));
+            beta = std::min(beta, best);
+            if (alpha >= beta) break;
+        }
+        return best;
+    }
+}
+
+std::optional<bgf::Move<char>> FIARSmartPlayer::choose_move() {
+    const FIARBoard* board = dynamic_cast<const FIARBoard*>(get_board_ptr());
+    if (!board) {
+        return std::nullopt;
+    }
+
+    std::vector<bgf::Move<char>> moves = board->get_valid_moves(symbol);
+    std::stable_sort(moves.begin(), moves.end(),
+        [](const bgf::Move<char>& a, const bgf::Move<char>& b) {
+            return std::abs(a.get_y() - 3) < std::abs(b.get_y() - 3);
+        });
+
+    int best_value = -INF;
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (const auto& move : moves) {
+        FIARBoard next = *board;
+        next.update_board(move);
+
+        int value = minimax(next, DEPTH - 1, -INF, INF);
+
+        if (value > best_value) {
+            best_value = value;
+            best_move = move;
+        }
+    }
+    return best_move;
+}
+
 
 //                       ConsoleUI                           //
 
@@ -100,14 +220,11 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> FIARConsoleUI::setup_players()
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
 
-        while (type == bgf::PlayerType::AI) {
-            display_message("COMING SOON, please Choose another type");
-            type = prompt_player_type(label);
-        }
-
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<FIARSmartPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
