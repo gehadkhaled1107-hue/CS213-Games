@@ -21,6 +21,24 @@ public:
 };
 
 
+class FIARSmartPlayer : public bgf::Player<char> {
+private:
+    static constexpr int DEPTH = 6;
+    static constexpr int WIN_SCORE = 100000;
+    static constexpr int INF = 1000000;
+
+    bgf::Player<char> me_player;
+    bgf::Player<char> opp_player;
+
+    int evaluate(const FIARBoard& board) const;
+    int minimax(const FIARBoard& board, int depth, int alpha, int beta) const;
+
+public:
+    FIARSmartPlayer(const std::string& name, char symbol);
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
+
 class FIARConsoleUI : public bgf::ConsoleUI<char> {
 public:
     FIARConsoleUI();
