@@ -1,6 +1,5 @@
 #include "SUS.h"
 
-
 //                     Board                     //
 
 SUSBoard::SUSBoard():
@@ -94,21 +93,6 @@ bool SUSBoard::is_win(const bgf::Player<char>& player) const {
     return false;
 }
 
-bool SUSBoard::is_lose(const bgf::Player<char>& player) const {
-    if(n_moves != 9){
-        return false;
-    }
-    int score_1 = get_score('S');
-    int score_2 = get_score('U');
-
-    if(score_1 < score_2 && player.get_symbol() == 'S' ){
-        return true;
-    } else if (score_2 < score_1 && player.get_symbol() == 'U'){
-        return true;
-    }
-    return false;
-}
-
 bool SUSBoard::is_draw(const bgf::Player<char>& player) const{
     if(n_moves != 9){
         return false;
@@ -143,6 +127,67 @@ std::vector<bgf::Move<char>> SUSBoard::get_valid_moves(char symbol) const{
     return valid_moves;
 }
 
+std::unique_ptr<bgf::Board<char>> SUSBoard::clone() const {
+    return std::make_unique<SUSBoard>(*this);
+}
+
+
+//                     Smart AI                     //
+
+SUSSmartPlayer::SUSSmartPlayer(const std::string& name, char symbol)
+    : bgf::Player<char>(name, symbol, bgf::PlayerType::AI) {
+}
+
+int SUSSmartPlayer::minimax(const SUSBoard& board) const {
+    char other = (symbol == 'S') ? 'U' : 'S';
+
+    if (board.get_n_moves() == 9) {
+        return board.get_score(symbol) - board.get_score(other);
+    }
+
+    char turn = (board.get_n_moves() % 2 == 0) ? 'S' : 'U';
+    bool my_turn = (turn == symbol);
+
+    int best = my_turn ? -100 : 100;
+
+    for (const auto& move : board.get_valid_moves(turn)) {
+        SUSBoard next = board;
+        next.update_board(move);
+
+        int value = minimax(next);
+
+        if (my_turn) {
+            best = std::max(best, value);
+        } else {
+            best = std::min(best, value);
+        }
+    }
+    return best;
+}
+
+std::optional<bgf::Move<char>> SUSSmartPlayer::choose_move() {
+    const SUSBoard* board = dynamic_cast<const SUSBoard*>(get_board_ptr());
+    if (!board) {
+        return std::nullopt;
+    }
+
+    int best_value = -100;
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (const auto& move : board->get_valid_moves(symbol)) {
+        SUSBoard next = *board;
+        next.update_board(move);
+
+        int value = minimax(next);
+
+        if (value > best_value) {
+            best_value = value;
+            best_move = move;
+        }
+    }
+    return best_move;
+}
+
 
 //                       ConsoleUI                           //
 
@@ -155,14 +200,11 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> SUSConsoleUI::setup_players() 
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
 
-        while (type == bgf::PlayerType::AI) {
-            display_message("COMING SOON, please Choose another type");
-            type = prompt_player_type(label);
-        }
-
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<SUSSmartPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
@@ -193,3 +235,4 @@ std::optional<bgf::Move<char>> SUSConsoleUI::get_human_move(const bgf::Player<ch
     }
     return bgf::Move<char>(row, column , player.get_symbol());
 }
+
