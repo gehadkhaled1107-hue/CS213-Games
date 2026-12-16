@@ -6,8 +6,6 @@
 #include <algorithm>
 #include <climits>
 
-// ==================== Board ====================
-
 DiamondBoard::DiamondBoard()
     : bgf::Board<char>(5, 5, BLANK)
 {
@@ -28,7 +26,6 @@ DiamondBoard::DiamondBoard()
     board[4][4] = BLOCKED;
 }
 
-// Update Board
 bool DiamondBoard::update_board(const bgf::Move<char>& move)
 {
     int x = move.get_x();
@@ -47,7 +44,6 @@ bool DiamondBoard::update_board(const bgf::Move<char>& move)
     return true;
 }
 
-// Undo Move
 bool DiamondBoard::undo_move(const bgf::Move<char>& move)
 {
     int x = move.get_x();
@@ -62,7 +58,6 @@ bool DiamondBoard::undo_move(const bgf::Move<char>& move)
     return true;
 }
 
-// Check Win
 bool DiamondBoard::is_win(const bgf::Player<char>& player) const
 {
     char symbol = player.get_symbol();
@@ -114,19 +109,16 @@ bool DiamondBoard::is_win(const bgf::Player<char>& player) const
     return false;
 }
 
-// Check Draw
 bool DiamondBoard::is_draw(const bgf::Player<char>& player) const
 {
     return n_moves == PLAYABLE_CELLS && !is_win(player);
 }
 
-// Clone Board
 std::unique_ptr<bgf::Board<char>> DiamondBoard::clone() const
 {
     return std::make_unique<DiamondBoard>(*this);
 }
 
-// Get Valid Moves
 std::vector<bgf::Move<char>>
 DiamondBoard::get_valid_moves(char symbol) const
 {
@@ -144,15 +136,11 @@ DiamondBoard::get_valid_moves(char symbol) const
     return moves;
 }
 
-// ==================== AI ====================
-
-// AI Constructor
 DiamondAIPlayer::DiamondAIPlayer(std::string name, char symbol)
     : bgf::Player<char>(name, symbol, bgf::PlayerType::AI)
 {
 }
 
-// Evaluate Board
 int DiamondAIPlayer::evaluate(const DiamondBoard& board) const
 {
     const char ai = this->get_symbol();
@@ -224,7 +212,6 @@ int DiamondAIPlayer::evaluate(const DiamondBoard& board) const
     return score;
 }
 
-// Minimax with Alpha-Beta Pruning
 int DiamondAIPlayer::minimax(
     DiamondBoard& board,
     char currentSymbol,
@@ -294,7 +281,6 @@ int DiamondAIPlayer::minimax(
     return best;
 }
 
-// Choose AI Move
 std::optional<bgf::Move<char>>
 DiamondAIPlayer::choose_move()
 {
@@ -346,14 +332,11 @@ DiamondAIPlayer::choose_move()
     return bestMove;
 }
 
-// ==================== Console UI ====================
-
 DiamondConsoleUI::DiamondConsoleUI()
     : bgf::ConsoleUI<char>(3)
 {
 }
 
-// Setup Players
 std::array<std::shared_ptr<bgf::Player<char>>, 2>
 DiamondConsoleUI::setup_players()
 {
@@ -414,7 +397,6 @@ DiamondConsoleUI::setup_players()
     return players;
 }
 
-// Get Human Move
 std::optional<bgf::Move<char>>
 DiamondConsoleUI::get_human_move(const bgf::Player<char>& player)
 {
