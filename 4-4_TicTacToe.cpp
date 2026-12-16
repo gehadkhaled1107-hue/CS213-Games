@@ -138,7 +138,6 @@ Game7Board::get_valid_moves(char symbol) const {
         for (int c = 0; c < 4; c++) {
             if (board[r][c] != symbol)
                 continue;
-
             for (int i = 0; i < 4; i++) {
 
                 int newR = r + rowChange[i];
