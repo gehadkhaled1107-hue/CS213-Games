@@ -5,6 +5,7 @@
 #include <optional>
 #include <vector>
 #include <string>
+#include <limits>
 
 using namespace std;
 
@@ -208,16 +209,43 @@ PyramidConsoleUI::get_human_move(
 
     int row, col;
 
-    cout << player.get_name()
-         << " (" << player.get_symbol() << ")\n";
+    while (true) {
+        cout << player.get_name()
+             << " (" << player.get_symbol() << ")\n";
 
-    cout << "Enter row and column: ";
+        cout << "Enter row and column: ";
 
-    cin >> row >> col;
+        if (!(cin >> row >> col)) {
+            if (cin.eof())
+                return nullopt;
 
-    return bgf::Move<char>(
-        row,
-        col,
-        player.get_symbol()
-    );
+            cout << "Invalid input! Enter numbers only.\n";
+
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            continue;
+        }
+
+        if (row < 0 || row >= 3 || col < 0 || col >= 5) {
+            cout << "Invalid position! Try again.\n";
+            continue;
+        }
+
+        bool validPosition =
+            (row == 0 && col == 2) ||
+            (row == 1 && col >= 1 && col <= 3) ||
+            (row == 2);
+
+        if (!validPosition) {
+            cout << "Invalid position! Try again.\n";
+            continue;
+        }
+
+        return bgf::Move<char>(
+            row,
+            col,
+            player.get_symbol()
+        );
+    }
 }
