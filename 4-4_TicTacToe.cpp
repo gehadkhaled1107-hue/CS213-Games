@@ -259,25 +259,83 @@ Game7ConsoleUI::setup_players() {
     return players;
 }
 
-
 std::optional<bgf::Move<char>>
 Game7ConsoleUI::get_human_move(const bgf::Player<char>& player) {
+
     int fromR, fromC, toR, toC;
 
-    std::cout << player.get_name()
-              << " (" << player.get_symbol() << ")\n";
+    while (true) {
+        std::cout << player.get_name()
+                  << " (" << player.get_symbol() << ")\n";
 
-    std::cout << "Enter FROM row and column: ";
-    std::cin >> fromR >> fromC;
+        std::cout << "Enter FROM row and column: ";
 
-    std::cout << "Enter TO row and column: ";
-    std::cin >> toR >> toC;
+        if (!(std::cin >> fromR >> fromC)) {
+            if (std::cin.eof())
+                return std::nullopt;
 
-    return bgf::Move<char>(
-        toR,
-        toC,
-        player.get_symbol(),
-        fromR,
-        fromC
-    );
+            std::cout << "Invalid input! Enter numbers only.\n";
+
+            std::cin.clear();
+
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(), '\n'
+            );
+
+            continue;
+        }
+
+        std::cout << "Enter TO row and column: ";
+
+        if (!(std::cin >> toR >> toC)) {
+            if (std::cin.eof())
+                return std::nullopt;
+
+            std::cout << "Invalid input! Enter numbers only.\n";
+
+            std::cin.clear();
+
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(), '\n'
+            );
+
+            continue;
+        }
+
+        std::cin.ignore(
+            std::numeric_limits<std::streamsize>::max(), '\n'
+        );
+
+        if (fromR < 0 || fromR >= 4 ||
+            fromC < 0 || fromC >= 4 ||
+            toR < 0 || toR >= 4 ||
+            toC < 0 || toC >= 4) {
+
+            std::cout << "Invalid position! Enter values from 0 to 3.\n";
+            continue;
+        }
+
+        const bgf::Board<char>* board = player.get_board_ptr();
+
+        if (board == nullptr)
+            return std::nullopt;
+
+        if (board->get_cell(fromR, fromC) != player.get_symbol()) {
+            std::cout << "Invalid move! Choose your own piece.\n";
+            continue;
+        }
+
+        if (board->get_cell(toR, toC) != ' ') {
+            std::cout << "Invalid move! Destination is not empty.\n";
+            continue;
+        }
+
+        return bgf::Move<char>(
+            toR,
+            toC,
+            player.get_symbol(),
+            fromR,
+            fromC
+        );
+    }
 }
