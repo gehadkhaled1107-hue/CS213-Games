@@ -37,9 +37,9 @@ The app has two front ends that share the same game logic:
 | 7 | 4x4 Tic-Tac-Toe | `4-4_TicTacToe.h/.cpp` | Sara Mostafa |
 | 8 | Pyramid Tic-Tac-Toe | `pyramid_TicTacToe.h/.cpp` | Sara Mostafa |
 | 9 | Numerical Tic-Tac-Toe (group) | `Numerical.h/.cpp` | All |
-| 11 | Infinity Tic-Tac-Toe (group) | `Infinity_Tic_Tac_Toe.h/.cpp` | All |
-| 13 | Memory Tic-Tac-Toe (group) | `Memory.h/.cpp` | All |
-| – | Classic X-O (given example) | `XO_Game.h/.cpp` | Provided |
+| 10 | Infinity Tic-Tac-Toe (group) | `Infinity_Tic_Tac_Toe.h/.cpp` | All |
+| 11 | Memory Tic-Tac-Toe (group) | `Memory.h/.cpp` | All |
+| 12 | Classic X-O (given example) | `XO_Game.h/.cpp` | Provided |
 
 Player types: **Human**, **Random Computer**, **Smart AI**.
 Smart AI (Minimax / Alpha-Beta / rule-based) is available in the individual games.
@@ -91,9 +91,4 @@ number/letter tray where the game needs it.
 ## Links
 
 - GitHub (private repo): https://github.com/gehadkhaled1107-hue/CS213-Games
-- Video demo: _add the public video link here_
-
-## Notes
-
-- No `.exe` or object files are included.
-- All team members can explain every part of the code.
+- Video demo: https://drive.google.com/drive/folders/13EuhTdVfculj0kUYBaH7msIEhm-3hnKh?usp=sharing
