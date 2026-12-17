@@ -1,0 +1,23 @@
+// File with team details and who did which part of the code
+SECTION:       S11 & S12
+
+ZIP_FILE:      A3_S11&S12_Part2_Mennat_20250163_20250326_20250840_20251186.zip
+
+ID1:           20250163
+NAME1:         Gehad Khaled
+FILES1:        Numerical.h , Numerical.cpp , SUS.h , SUS.cpp , Four_in_a_row.h , Four_in_a_row.cpp , Infinity_Tic_Tac_Toe.h , Infinity_Tic_Tac_Toe.cpp
+
+ID2:           20250326
+NAME2:         Shahd Mohamed Abdelmaboud
+FILES2:        Numerical.h , Numerical.cpp , XO_5x5_Tic_Tac_Toe.h , XO_5x5_Tic_Tac_Toe.cpp , Word_Tic_Tac_Toe.h , Word_Tic_Tac_Toe.cpp , Infinity_Tic_Tac_Toe.h , Infinity_Tic_Tac_Toe.cpp
+
+ID3:           20250840
+NAME3:         Sara Yasser Ibrahim Elsharkawy
+FILES3:        Memory.h , Memory.cpp , Misere_Game.h , Misere_Game.cpp , Diamond_TicTacToe.h , Diamond_TicTacToe.cpp , Infinity_Tic_Tac_Toe.h , Infinity_Tic_Tac_Toe.cpp
+
+ID4:           20251186
+NAME4:         Sara Mostafa Ali
+FILES4:        Memory.h , Memory.cpp , 4-4_TicTacToe.h , 4-4_TicTacToe.cpp , pyramid_TicTacToe.h , pyramid_TicTacToe.cpp , Infinity_Tic_Tac_Toe.h , Infinity_Tic_Tac_Toe.cpp
+
+GITHUB:        https://github.com/gehadkhaled1107-hue/CS213-Games.git
+VIDEO_GUI:     https://drive.google.com/drive/folders/13EuhTdVfculj0kUYBaH7msIEhm-3hnKh?usp=sharing
